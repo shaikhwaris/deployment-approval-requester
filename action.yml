@@ -1,0 +1,49 @@
+name: 'Deployment Approval Requester'
+description: 'Intelligently route deployment approval requests to the correct teams based on service, environment, and risk level'
+author: 'Your Name'
+branding:
+  icon: 'check-circle'
+  color: 'green'
+
+inputs:
+  config-path:
+    description: 'Path to deployment rules config file'
+    required: false
+    default: '.github/deployment-config.yml'
+  
+  service:
+    description: 'Name of service being deployed'
+    required: true
+  
+  environment:
+    description: 'Target environment (e.g., production, staging, development)'
+    required: true
+  
+  github-token:
+    description: 'GitHub token for API calls'
+    required: true
+  
+  pr-number:
+    description: 'PR number for context (optional, will be detected from context if not provided)'
+    required: false
+  
+  repository:
+    description: 'Repository in format owner/repo (optional, defaults to current repo)'
+    required: false
+
+outputs:
+  approvers:
+    description: 'JSON list of required approvers'
+  approval-count:
+    description: 'Number of approvals needed'
+  risk-level:
+    description: 'Risk level: low, medium, or high'
+  can-auto-merge:
+    description: 'Whether the deployment can be auto-merged'
+  requires-approval:
+    description: 'Whether approval is required'
+
+runs:
+  using: 'docker'
+  image: 'Dockerfile'
+

@@ -1,0 +1,48 @@
+version: 1
+
+defaults:
+  approval_timeout_hours: 24
+  require_approval: true
+
+services:
+  payment-service:
+    rules:
+      - environment: production
+        approvers:
+          - team: "@company/payment-team"
+            required: 2
+          - team: "@company/security-team"
+            required: 1
+        auto_approve_patterns:
+          - "docs/**"
+          - "README.md"
+      
+      - environment: staging
+        approvers:
+          - team: "@company/payment-team"
+            required: 1
+      
+      - environment: development
+        auto_approve: true
+
+  admin-dashboard:
+    rules:
+      - environment: "*"
+        approvers:
+          - team: "@company/frontend-team"
+            required: 1
+
+risk_escalations:
+  - pattern: "payment/**"
+    add_approver: "@company/security-team"
+  - pattern: "database/**"
+    add_approver: "@company/dba-team"
+  - file_count_threshold: 500
+    add_approver: "@company/architecture-team"
+  - lines_changed_threshold: 5000
+    add_approver: "@company/lead-engineer"
+
+skip_approval_conditions:
+  - author: "dependabot"
+  - all_changes_match: "docs/**"
+

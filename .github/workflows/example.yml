@@ -1,0 +1,39 @@
+name: Deployment Approval Example
+
+on:
+  pull_request:
+    types: [opened, synchronize, labeled]
+
+permissions:
+  pull-requests: write
+  contents: read
+
+jobs:
+  request-approval:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Request deployment approval
+        id: approval
+        uses: ./  # Use local action for testing, or your-username/deployment-approval-requester@v1 for published version
+        with:
+          config-path: '.github/deployment-config.yml'
+          service: 'payment-service'
+          environment: 'production'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Display approval status
+        run: |
+          echo "Requires Approval: ${{ steps.approval.outputs.requires-approval }}"
+          echo "Can Auto-Merge: ${{ steps.approval.outputs.can-auto-merge }}"
+          echo "Risk Level: ${{ steps.approval.outputs.risk-level }}"
+          echo "Approval Count: ${{ steps.approval.outputs.approval-count }}"
+      
+      - name: Wait for approvals (example)
+        if: steps.approval.outputs.requires-approval == 'true'
+        run: |
+          echo "Waiting for ${{ steps.approval.outputs.approval-count }} approval(s)"
+          echo "This is just an example - implement your own approval waiting logic"
+
